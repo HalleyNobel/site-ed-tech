@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ED_TECHNOLOGY | Excellence Technologique</title>
+    <link rel="stylesheet" href="css/style_pu.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div id="annonce-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-body">
+                </div>
+        </div>
+    </div>
+
+    <div class="floating-announcement" id="popup-btn" onclick="scrollToAnnouncements()">
+        <i class="fas fa-bullhorn"></i>
+        <span class="badge-pulse"></span>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="images/logo.png" alt="Logo">
+                <h1>ED_<span>TECH</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#hero" class="active">Accueil</a></li>
+                <li><a href="#propos">À propos</a></li>
+                <li><a href="#annonces">Annonces</a></li>
+                <li><a href="videos.html">Vidéo</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header id="hero" class="hero-section">
+        <div class="hero-content">
+            <h2 class="fade-in">L'Avenir de la <span>Robotique</span> est ici.</h2>
+            <p>Conception, formation et innovation. ED_TECHNOLOGY propulse vos idées de l'électronique à la programmation avancée.</p>
+            <div class="hero-btns">
+                <a href="#propos" class="btn-main">Découvrir l'entreprise</a>
+                <a href="services.html" class="btn-outline">Nos Services</a>
+            </div>
+        </div>
+     
+    </header>
+
+    <section id="propos" class="history-section">
+        <div class="container">
+            <div class="history-grid">
+                <div class="history-text">
+                    <h3 class="section-title">Notre <span>Histoire</span></h3>
+                    <p>Fondée le 12 octobre 2022, <strong>ED_TECHNOLOGY</strong> a commencé comme une startup ambitieuse opérant exclusivement en ligne. Notre passion pour les systèmes embarqués nous a permis de former plus de <strong>500 apprenants</strong> en quelques années.</p>
+                    <p>Aujourd'hui, nous sommes fiers de notre parcours, marqué par des apparitions sur <em>Balafon TV</em> et la <em>CRTV</em>, témoignant de notre impact dans l'éducation STEM au Cameroun.</p>
+                </div>
+                <div class="history-img-box">
+                    <div class="slideshow-container" id="slideshow1">
+                        <img src="images/logo.png" class="slide active">
+                        <img src="images/IMG_8619.png" class="slide">
+                        <img src="images/zootopia_ The selfie.png" class="slide">
+                    </div>
+                    <div class="experience-badge">3+ Ans d'Excellence</div>
+                </div>
+            </div>
+
+            <div class="history-grid history-grid-reverse"><div class="history-text">
+                    <h3 class="section-title">Notre <span>Engagement</span></h3>
+                    <p>Au-delà de la technique, nous bâtissons une communauté. En 2025, nous avons supervisé des compétitions de robotique majeures, renforçant notre position de leader.</p>
+                    <p>Notre vision 2026 est claire : devenir le pôle de référence pour le prototypage industriel et l'automatisation intelligente.</p>
+                </div>
+
+                <div class="history-img-box">
+                    <div class="slideshow-container" id="slideshow2">
+                        <img src="images/zootopia_ The selfie.png" class="slide active">
+                        <img src="images/logo.png" class="slide">
+                    </div>
+                </div>
+            
+            </div>
+        </div>
+    </section>
+
+    <section id="annonces" class="announcements-section">
+        <div class="container">
+            <h3 class="section-title text-center">Flash <span>Annonces</span></h3>
+            <div class="announcements-slider">
+                <div class="announcement-card">
+                    <div class="card-img">
+                        <img src="images/logo.png" alt="Promo">
+                        <span class="tag">Promotion</span>
+                    </div>
+                    <div class="card-body">
+                        <h4>Formation Arduino Pro</h4>
+                        <p>Inscrivez-vous à la session intensive de décembre. Places limitées !</p>
+                        <button class="btn-red-sm" onclick="openAnnonce('Formation Arduino Pro', 'Texte complet sur la formation ici...', 'images/promo_arduino.jpg')">Détails</button>
+                    </div>
+                </div>
+                  <div class="announcement-card">
+                    <div class="card-img">
+                        <img src="images/logo.png" alt="Promo">
+                        <span class="tag">Promotion</span>
+                    </div>
+                    <div class="card-body">
+                        <h4>Formation Arduino Pro</h4>
+                        <p>Inscrivez-vous à la session intensive de décembre. Places limitées !</p>
+                        <button class="btn-red-sm" onclick="openAnnonce('Formation Arduino Pro', 'Texte complet sur la formation ici...', 'images/promo_arduino.jpg')">Détails</button>
+                    </div>
+                </div>
+                  <div class="announcement-card">
+                    <div class="card-img">
+                        <img src="images/logo.png" alt="Promo">
+                        <span class="tag">Promotion</span>
+                    </div>
+                    <div class="card-body">
+                        <h4>Formation Arduino Pro</h4>
+                        <p>Inscrivez-vous à la session intensive de décembre. Places limitées !</p>
+                        <button class="btn-red-sm" onclick="openAnnonce('Formation Arduino Pro', 'Texte complet sur la formation ici...', 'images/promo_arduino.jpg')">Détails</button>
+                    </div>
+                </div>
+                  <div class="announcement-card">
+                    <div class="card-img">
+                        <img src="images/logo.png" alt="Promo">
+                        <span class="tag">Promotion</span>
+                    </div>
+                    <div class="card-body">
+                        <h4>Formation Arduino Pro</h4>
+                        <p>Inscrivez-vous à la session intensive de décembre. Places limitées !</p>
+                        <button class="btn-red-sm" onclick="openAnnonce('Formation Arduino Pro', 'Texte complet sur la formation ici...', 'images/promo_arduino.jpg')">Détails</button>
+                    </div>
+                </div>
+                </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <h4>ED_<span>TECH</span></h4>
+                <p>Leader en ingénierie électronique et formation au Cameroun.</p>
+            </div>
+            <div class="footer-social">
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/share/1BmdS1zdcT/" target="_blank"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.tiktok.com/@maximen_237" target="_blank"><i class="fab fa-tiktok"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 <strong>ED_TECHNOLOGY</strong>.</p>
+        </div>
+    </footer>
+
+    <script src="js/script_pu.js"></script>
+</body>
+</html>

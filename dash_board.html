@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | ED_TECHNOLOGY</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="images/logo.png" alt="Logo" class="logo-img">
+                <h2>ED_<span>TECH</span></h2>
+            </div>
+            
+            <div class="view-site">
+                <a href="../index.php" target="_blank" class="btn-view-site">
+                    <i class="fas fa-external-link-alt"></i> Voir le site public
+                </a>
+            </div>
+
+            <ul>
+                <li class="active" onclick="showSection('stats')"><i class="fas fa-chart-line"></i> Statistiques</li>
+                <li onclick="showSection('media')"><i class="fas fa-video"></i> Vidéos & Portfolio</li>
+                <li onclick="showSection('annonce')"><i class="fas fa-bullhorn"></i> Annonces & Accueil</li>
+                <li onclick="showSection('team')"><i class="fas fa-users"></i> Équipe</li>
+                <li onclick="showSection('leads')"><i class="fas fa-envelope"></i> Messages</li>
+                <li onclick="showSection('profile')"><i class="fas fa-user-shield"></i> Profil & Admins</li>
+            </ul>
+            <div class="logout">
+                <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </div>
+        </nav>
+
+        <main class="content">
+            <header>
+                <h1 id="section-title">Tableau de Bord</h1>
+                <div class="user-header">
+                    <span>Bienvenue, <strong>Cédric</strong></span>
+                    <img src="images/admin_default.jpg" alt="Profil" class="profile-pic-small">
+                </div>
+            </header>
+
+            <section id="stats" class="admin-section">
+                <div class="cards">
+                    <div class="card"><h3>1,254</h3><p>Visites Totales</p></div>
+                    <div class="card"><h3>45</h3><p>Nouveaux Messages</p></div>
+                    <div class="card"><h3>89%</h3><p>Taux d'Interaction</p></div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-box">
+                        <h4>Interactions avec le site (clics/vues)</h4>
+                        <canvas id="interactionChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h4>Utilisateurs (Par Jour/Mois)</h4>
+                        <canvas id="userChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="media" class="admin-section" style="display:none;">
+                <div class="form-card">
+                    <h3>Ajouter une Vidéo (TikTok, YT, FB)</h3>
+                    <form action="upload_video.php" method="POST">
+                        <select name="plateforme">
+                            <option value="tiktok">TikTok</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="facebook">Facebook</option>
+                        </select>
+                        <input type="text" name="video_url" placeholder="Coller le lien de la vidéo ici" required>
+                        <textarea name="video_desc" placeholder="Description de la vidéo..."></textarea>
+                        <button type="submit" class="btn-red">Publier la vidéo</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="annonce" class="admin-section" style="display:none;">
+                <div class="form-card">
+                    <h3>Nouvelle Annonce / Promotion</h3>
+                    <form action="post_annonce.php" method="POST" enctype="multipart/form-data">
+                        <input type="text" name="titre_annonce" placeholder="Titre de l'annonce" required>
+                        <textarea name="texte_annonce" placeholder="Texte de l'annonce..."></textarea>
+                        <label>Image/Flyer (Optionnel) :</label>
+                        <input type="file" name="flyer_img" accept="image/*">
+                        <button type="submit" class="btn-red">Diffuser sur l'accueil</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="team" class="admin-section" style="display:none;">
+                <div class="form-card">
+                    <h3>Ajouter un Membre à l'Équipe</h3>
+                    <form action="add_team.php" method="POST" enctype="multipart/form-data">
+                        <div class="upload-box">
+                            <label>Photo du membre (Haute Définition) :</label>
+                            <input type="file" name="member_photo" accept="image/*" required>
+                        </div>
+                        <input type="text" name="member_name" placeholder="Nom complet" required>
+                        <input type="text" name="member_role" placeholder="Rôle (ex: Ingénieur en Électronique, Formateur)" required>
+                        <textarea name="member_bio" placeholder="Mini description des compétences ou bio..."></textarea>
+                        <button type="submit" class="btn-red">Ajouter le membre</button>
+                    </form>
+                </div>
+
+                <div class="form-card" style="margin-top: 20px;">
+                    <h3>Membres Actuels</h3>
+                    <div id="team-list">
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: #222; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center;">
+                                <img src="images/team_sample.jpg" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 15px;">
+                                <span><strong>Cédric</strong> - CEO & Fondateur</span>
+                            </div>
+                            <button class="btn-red" style="padding: 5px 10px; font-size: 0.8em;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="profile" class="admin-section" style="display:none;">
+                <div class="profile-grid">
+                    <div class="form-card">
+                        <h3>Mon Profil Admin</h3>
+                        <form action="update_profile.php" method="POST" enctype="multipart/form-data">
+                            <div class="profile-upload">
+                                <img src="images/admin_default.jpg" class="profile-preview">
+                                <input type="file" name="avatar" accept="image/*">
+                            </div>
+                            <input type="text" name="username" placeholder="Nom d'utilisateur actuel : Cédric">
+                            <input type="password" name="old_password" placeholder="Ancien mot de passe" required>
+                            <input type="password" name="new_password" placeholder="Nouveau mot de passe">
+                            <input type="password" name="confirm_password" placeholder="Confirmer nouveau mot de passe">
+                            <button type="submit" class="btn-red">Sauvegarder les modifications</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                <p>&copy; 2025 **ED_TECHNOLOGY** - Excellence en Électronique & Programmation</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
