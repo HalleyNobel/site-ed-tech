@@ -4,67 +4,128 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vidéos | ED_TECHNOLOGY</title>
-    <link rel="stylesheet" href="css/style_pu.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    
     <style>
-        /* Styles spécifiques pour l'alignement des vidéos */
+        :root { 
+            --main-red: #e74c3c; 
+            --dark-bg: #0a0a0a; 
+        }
+
+        body { 
+            /* Fond dégradé Red-Black-Grey */
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 40%, #4b0000 100%);
+            background-attachment: fixed;
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            overflow-x: hidden; 
+        }
+
+        /* --- NAVIGATION (Style Accueil) --- */
+        .navbar {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1200px; background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px); border: 2px solid var(--main-red);
+            border-radius: 50px; padding: 10px 30px; z-index: 1000; transition: 0.4s;
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .nav-links { display: flex; list-style: none; gap: 5px; margin: 0; padding: 0; }
+        .nav-links a { color: white; text-decoration: none; font-size: 0.8rem; padding: 8px 12px; border-radius: 25px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { background: var(--main-red); color: white; }
+
+        /* --- CONTENU VIDÉOS --- */
+        .main-container {
+            max-width: 1100px;
+            margin: 140px auto 80px;
+            padding: 0 20px;
+        }
+
+        .section-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 40px; text-align: center; }
+        .section-title span { color: var(--main-red); }
+
         .video-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
         }
         .video-table td {
             vertical-align: top;
-            padding: 20px 10px;
+            padding: 30px;
             border: none;
         }
-        .video-container {
-            width: 500px;
-        }
-        .video-container iframe, .video-container video {
+        .video-container { width: 500px; }
+        .video-container iframe, .video-container div {
             width: 100%;
             border-radius: 10px;
-            border: 1px solid var(--primary-red);
+            border: 1px solid var(--main-red);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
         }
         .video-description h3 {
-            color: var(--primary-red);
+            color: var(--main-red);
             margin-bottom: 15px;
+            font-size: 1.4rem;
         }
         .video-description p {
-            color: var(--text-gray);
+            color: #ccc;
             line-height: 1.6;
         }
         .category-title {
-            border-left: 5px solid var(--primary-red);
+            border-left: 5px solid var(--main-red);
             padding-left: 15px;
-            margin: 40px 0 20px;
+            margin: 60px 0 25px;
             text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
         }
 
-        /* Ajustement pour mobile */
-        @media (max-width: 768px) {
+        /* --- FOOTER ÉPURÉ --- */
+        footer {
+            background: #080808;
+            padding: 50px 0 30px;
+            border-top: 1px solid #222;
+            text-align: center;
+        }
+        .social-icons { margin-bottom: 20px; }
+        .social-icons a {
+            width: 45px; height: 45px; background: #1a1a1a; color: white;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 50%; margin: 0 10px; text-decoration: none; transition: 0.3s;
+            font-size: 1.2rem;
+        }
+        .social-icons a:hover { background: var(--main-red); transform: translateY(-3px); color: white; }
+        .copyright {
+            margin-top: 30px; color: #666; font-size: 0.9rem;
+            border-top: 1px solid #1a1a1a; padding-top: 20px;
+        }
+
+        /* Mobile */
+        @media (max-width: 992px) {
             .video-table tr { display: flex; flex-direction: column; }
-            .video-container { width: 100%; }
+            .video-container { width: 100%; padding-bottom: 0 !important; }
+            .video-description { padding-top: 15px !important; }
+            .navbar { width: 95%; padding: 10px 15px; }
+            .nav-links a { font-size: 0.7rem; padding: 5px 8px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="floating-announcement" id="popup-btn" onclick="window.location.href='index.html#annonces'">
-        <i class="fas fa-bullhorn"></i>
-        <span class="badge-pulse"></span>
-    </div>
-
-    <nav class="navbar">
+    <nav class="navbar" id="mainNav">
         <div class="nav-container">
-            <div class="logo">
-                <img src="images/logo.png" alt="Logo">
-                <h1>ED_<span>TECH</span></h1>
-            </div>
+            <h1 style="margin:0; font-size: 1.6rem; font-weight: 700;">ED_<span style="color:var(--main-red)">TECH</span></h1>
             <ul class="nav-links">
                 <li><a href="index.html">Accueil</a></li>
                 <li><a href="index.html#propos">À propos</a></li>
                 <li><a href="index.html#annonces">Annonces</a></li>
+                <li><a href="index.html#equipe">Équipe</a></li> <li></li>
                 <li><a href="videos.html" class="active">Vidéo</a></li>
                 <li><a href="services.html">Services</a></li>
                 <li><a href="contact.html">Contact</a></li>
@@ -72,7 +133,7 @@
         </div>
     </nav>
 
-    <div class="container">
+    <div class="main-container">
         <h2 class="section-title">Galerie <span>Multimédia</span></h2>
 
         <h3 class="category-title"><i class="fab fa-youtube"></i> YouTube Projets</h3>
@@ -83,7 +144,7 @@
                 </td>
                 <td class="video-description">
                     <h3>Démonstration Robotique v1.0</h3>
-                    <p>Découvrez notre dernier prototype de bras articulé conçu pour le prototypage industriel.</p>
+                    <p>Découvrez notre dernier prototype de bras articulé conçu pour le prototypage industriel. Une précision millimétrique au service de l'innovation.</p>
                 </td>
             </tr>
         </table>
@@ -92,13 +153,13 @@
         <table class="video-table">
             <tr>
                 <td class="video-container">
-                    <div style="background: #222; height: 280px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #444;">
+                    <div style="background: #222; height: 280px; display: flex; align-items: center; justify-content: center;">
                         <p><i class="fab fa-tiktok"></i> @maximen_237</p>
                     </div>
                 </td>
                 <td class="video-description">
                     <h3>Astuce Électronique Rapide</h3>
-                    <p>Suivez nos conseils quotidiens sur TikTok pour maîtriser l'Arduino rapidement.</p>
+                    <p>Suivez nos conseils quotidiens sur TikTok pour maîtriser l'Arduino rapidement. Des formats courts pour apprendre l'essentiel.</p>
                 </td>
             </tr>
         </table>
@@ -111,17 +172,40 @@
                 </td>
                 <td class="video-description">
                     <h3>Passage sur Balafon TV</h3>
-                    <p>Revoir notre intervention expliquant l'importance de la robotique au Cameroun.</p>
+                    <p>Revoir notre intervention expliquant l'importance de la robotique au Cameroun et notre vision pour l'éducation technologique.</p>
                 </td>
             </tr>
         </table>
     </div>
 
-    <footer class="main-footer">
-        <div class="container footer-bottom">
-            <p>&copy; 2025 <strong>ED_TECHNOLOGY</strong>.</p>
+    <footer>
+        <div class="container">
+            <h2 style="font-weight:700; margin-bottom: 10px;">ED_<span style="color:var(--main-red)">TECH</span></h2>
+            <p style="color:#888; max-width: 600px; margin: 0 auto 25px;">Excellence technologique en robotique et électronique.</p>
+            
+            <div class="social-icons">
+                <a href="https://facebook.com" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://youtube.com" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="https://tiktok.com" target="_blank"><i class="fab fa-tiktok"></i></a>
+                <a href="https://linkedin.com" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+
+            <div class="copyright">
+                <p>&copy; 2026 <strong>ED_TECHNOLOGY</strong>. Tous droits réservés.</p>
+            </div>
         </div>
     </footer>
 
+    <script>
+        // Script pour l'effet de navigation au scroll (identique accueil)
+        window.onscroll = () => {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 80) { 
+                nav.style.top = "0"; nav.style.width = "100%"; nav.style.borderRadius = "0"; 
+            } else { 
+                nav.style.top = "20px"; nav.style.width = "90%"; nav.style.borderRadius = "50px"; 
+            }
+        };
+    </script>
 </body>
 </html>
