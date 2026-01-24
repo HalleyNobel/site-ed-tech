@@ -1,3 +1,22 @@
+<?php
+// Connexion à la base de données
+require_once 'admin/config.php'; 
+
+try {
+    // 1. Récupération des membres de l'équipe
+    $stmt_team = $pdo->query("SELECT * FROM team_members ORDER BY id ASC");
+    $team_list = $stmt_team->fetchAll();
+
+    // 2. NOUVEAU : Récupération des annonces actives (Table announcements)
+    // On récupère les plus récentes en premier
+    $stmt_annonces = $pdo->query("SELECT * FROM announcements WHERE is_active = 1 ORDER BY created_at DESC");
+    $annonces_list = $stmt_annonces->fetchAll();
+
+} catch (PDOException $e) {
+    $team_list = [];
+    $annonces_list = []; // En cas d'erreur, liste vide
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -60,7 +79,7 @@
         .annonce-card img { width: 100%; height: 220px; object-fit: cover; border-radius: 20px 20px 0 0; }
         .annonce-body { padding: 25px; }
 
-        /* --- SECTION EQUIPE (NOUVEAU) --- */
+        /* --- SECTION EQUIPE (DYNAMIQUE) --- */
         .team-section { padding: 100px 0; background: var(--dark-bg); text-align: center; }
         .team-grid { 
             display: grid; 
@@ -88,7 +107,7 @@
             width: 150px;
             height: 150px;
             margin: 0 auto 20px;
-            border-radius: 15px; /* Carré arrondi propre */
+            border-radius: 15px;
             overflow: hidden;
             border: 2px solid #333;
             transition: 0.4s;
@@ -102,7 +121,7 @@
         .team-info h4 { font-size: 1.3rem; margin-bottom: 5px; font-weight: 600; }
         .team-info p { color: var(--main-red); font-size: 0.9rem; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; }
 
-        /* --- FOOTER ÉPURÉ --- */
+        /* --- FOOTER --- */
         footer {
             background: #080808;
             padding: 50px 0 30px;
@@ -126,7 +145,6 @@
             padding-top: 20px;
         }
 
-        /* --- BOUTON POP-UP HAUT PARLEUR --- */
         .announcement-trigger {
             position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
             background: var(--main-red); color: white; border-radius: 50%;
@@ -144,7 +162,7 @@
             100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
         }
 
-        /* --- OVERLAY DÉTAILS ANNONCE --- */
+        /* --- OVERLAYS --- */
         .full-overlay {
             position: fixed; top: 0; left: 100%; width: 100%; height: 100%;
             background: var(--dark-bg); z-index: 10000; transition: 0.6s cubic-bezier(0.77, 0, 0.175, 1);
@@ -163,7 +181,7 @@
 
         .detail-text-side { flex: 1.2; text-align: left; }
         .detail-text-side h1 { font-size: 2.5rem; color: var(--main-red); margin-bottom: 20px; line-height: 1.2; }
-        .detail-text-side p { font-size: 1.1rem; line-height: 1.8; color: #ccc; margin-bottom: 30px; }
+        .detail-text-side p { font-size: 1.1rem; line-height: 1.8; color: #ccc; margin-bottom: 30px; white-space: pre-wrap; }
 
         .close-overlay { 
             position: fixed; top: 30px; right: 40px; font-size: 1.2rem; 
@@ -210,9 +228,10 @@
                 <li><a href="#hero" class="active">Accueil</a></li>
                 <li><a href="#propos">À propos</a></li>
                 <li><a href="#annonces">Annonces</a></li>
-                <li><a href="#equipe">Équipe</a></li> <li><a href="videos.html">Vidéos</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="contact.html">Contact</a></li>
+                <li><a href="#equipe">Équipe</a></li> 
+                <li><a href="videos.php">Vidéos</a></li>
+                <li><a href="services.php">Services</a></li>
+                <li><a href="contact.php">Contact</a></li>
             </ul>
         </div>
     </nav>
@@ -244,22 +263,20 @@
         <div class="container">
             <h3 style="text-align: center; font-size: 2.8rem; margin-bottom: 40px;">Flash <span>Annonces</span></h3>
             <div class="horizontal-scroll">
-                <div class="annonce-card" onclick="showAnnonce('arduino')">
-                    <img src="images/logo.png" alt="Arduino">
-                    <div class="annonce-body">
-                        <h4>Formation Arduino Pro</h4>
-                        <p>Devenez expert en systèmes embarqués dès Janvier 2026.</p>
-                        <span style="color: var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
-                    </div>
-                </div>
-                <div class="annonce-card" onclick="showAnnonce('competition')">
-                    <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=800" alt="Concours">
-                    <div class="annonce-body">
-                        <h4>Challenge Robotique</h4>
-                        <p>Inscrivez votre équipe pour le grand concours national.</p>
-                        <span style="color: var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
-                    </div>
-                </div>
+                <?php if (!empty($annonces_list)): ?>
+                    <?php foreach ($annonces_list as $index => $ann): ?>
+                        <div class="annonce-card" onclick="showAnnonce(<?php echo $ann['id']; ?>)">
+                            <img src="admin/uploads/annonces/<?php echo htmlspecialchars($ann['flyer_url'] ?: 'default_annonce.jpg'); ?>" alt="Annonce">
+                            <div class="annonce-body">
+                                <h4><?php echo htmlspecialchars($ann['title']); ?></h4>
+                                <p><?php echo mb_strimwidth(htmlspecialchars($ann['message']), 0, 70, "..."); ?></p>
+                                <span style="color: var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p style="text-align: center; width: 100%; color: #666;">Aucune annonce publiée pour le moment.</p>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -270,34 +287,21 @@
             <p style="color: #888;">Les experts derrière ED_TECHNOLOGY.</p>
             
             <div class="team-grid">
-                <div class="team-card">
-                    <div class="team-img-container">
-                        <img src="images/member1.jpg" alt="Cédric"> </div>
-                    <div class="team-info">
-                        <h4>Cédric</h4>
-                        <p>Fondateur & Ingénieur</p>
-                    </div>
-                </div>
-
-                <div class="team-card">
-                    <div class="team-img-container">
-                        <img src="images/member2.jpg" alt="Membre Equipe">
-                    </div>
-                    <div class="team-info">
-                        <h4>Nom du Membre</h4>
-                        <p>Poste / Rôle</p>
-                    </div>
-                </div>
-
-                <div class="team-card">
-                    <div class="team-img-container">
-                        <img src="images/member3.jpg" alt="Membre Equipe">
-                    </div>
-                    <div class="team-info">
-                        <h4>Nom du Membre</h4>
-                        <p>Poste / Rôle</p>
-                    </div>
-                </div>
+                <?php if (!empty($team_list)): ?>
+                    <?php foreach ($team_list as $member): ?>
+                        <div class="team-card">
+                            <div class="team-img-container">
+                                <img src="admin/uploads/team/<?php echo htmlspecialchars($member['photo_url']); ?>" alt="<?php echo htmlspecialchars($member['fullname']); ?>"> 
+                            </div>
+                            <div class="team-info">
+                                <h4><?php echo htmlspecialchars($member['fullname']); ?></h4>
+                                <p><?php echo htmlspecialchars($member['role']); ?></p>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p style="color: #666; grid-column: 1 / -1;">Aucun membre d'équipe enregistré pour le moment.</p>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -329,7 +333,7 @@
             <div class="detail-text-side">
                 <h1 id="overlay-title"></h1>
                 <p id="overlay-desc"></p>
-                <a id="whatsapp-link" href="https://wa.me/237620000000" target="_blank" class="whatsapp-btn">
+                <a id="whatsapp-link" href="https://wa.me/237658164532" target="_blank" class="whatsapp-btn">
                     <i class="fab fa-whatsapp"></i> Rejoindre la discussion WhatsApp
                 </a>
             </div>
@@ -344,6 +348,7 @@
     </div>
 
     <script>
+        // Galerie
         const galleryPhotos = ["images/IMG_8619.png", "images/logo.png", "images/zootopia_ The selfie.png"];
         let currentImgIdx = 0;
 
@@ -362,32 +367,29 @@
             document.getElementById('lightbox-img').src = galleryPhotos[currentImgIdx];
         }
 
-        const annonces = {
-            arduino: {
-                title: "Formation Arduino Pro 2026",
-                desc: "Une formation intensive de 12 semaines pour maîtriser l'électronique programmable, le C++ embarqué et les objets connectés (IoT). Matériel fourni et accompagnement projet inclus.",
-                img: "images/logo.png"
-            },
-            competition: {
-                title: "Challenge Robotique Cameroun",
-                desc: "Le rendez-vous incontournable des passionnés. Présentez vos innovations devant un jury d'experts et remportez des bourses de recherche et des kits technologiques.",
-                img: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=800"
-            }
-        };
+        // JavaScript pour les annonces dynamiques
+        // On transforme l'objet PHP en objet JSON pour le JavaScript
+        const annoncesData = <?php echo json_encode($annonces_list); ?>;
 
         function showAnnonce(id) {
-            const data = annonces[id];
-            document.getElementById('overlay-img').src = data.img;
-            document.getElementById('overlay-title').innerText = data.title;
-            document.getElementById('overlay-desc').innerText = data.desc;
-            document.getElementById('annonceOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
+            // Trouver l'annonce correspondante dans les données
+            const data = annoncesData.find(a => a.id == id);
+            
+            if(data) {
+                document.getElementById('overlay-img').src = "admin/uploads/annonces/" + (data.flyer_url || 'default_annonce.jpg');
+                document.getElementById('overlay-title').innerText = data.title;
+                document.getElementById('overlay-desc').innerText = data.message;
+                document.getElementById('annonceOverlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
         }
+        
         function closeAnnonce() { 
             document.getElementById('annonceOverlay').classList.remove('active'); 
             document.body.style.overflow = 'auto'; 
         }
 
+        // Navigation
         window.onscroll = () => {
             const nav = document.getElementById('mainNav');
             if (window.scrollY > 80) { 

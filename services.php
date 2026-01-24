@@ -1,3 +1,15 @@
+<?php
+// 1. Connexion à la base de données
+require_once 'admin/config.php'; 
+
+try {
+    // Récupération de tous les services
+    $stmt = $pdo->query("SELECT * FROM services ORDER BY created_at DESC");
+    $db_services = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $db_services = [];
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,7 +32,7 @@
             z-index: -1; background: radial-gradient(circle at center, #111 0%, #000 100%);
         }
 
-        /* --- NAVIGATION (Style Accueil) --- */
+        /* --- NAVIGATION --- */
         .navbar {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
             width: 90%; max-width: 1200px; background: rgba(0, 0, 0, 0.85);
@@ -40,6 +52,7 @@
         }
         .service-item:hover { border-color: var(--main-red); transform: translateY(-10px); background: rgba(35, 35, 35, 0.9); }
         .service-item .icon { font-size: 40px; color: var(--main-red); margin-bottom: 20px; }
+        .service-img-preview { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; border: 1px solid #333; }
 
         /* --- OVERLAY DETAILS --- */
         .full-page-overlay {
@@ -80,12 +93,13 @@
         <div class="nav-container">
             <h1 style="margin:0; font-size: 1.6rem; font-weight: 700; color: white;">ED_<span style="color:var(--main-red)">TECH</span></h1>
             <ul class="nav-links">
-                <li><a href="index.html">Accueil</a></li>
-                <li><a href="index.html#annonces">Annonces</a></li>
-                <li><a href="videos.html">Vidéos</a></li>
-                 <li><a href="#equipe">Équipe</a></li> <li>
-                <li><a href="index.html#equipe">Équipe</a></li> <li></li>
-                <li><a href="contact.html">Contact</a></li>
+                <li><a href="index.php">Accueil</a></li>
+                <li><a href="index.php">À propos</a></li>
+                <li><a href="index.php">Annonces</a></li>
+                <li><a href="index.php">Équipe</a></li>
+                <li><a href="videos.php">Vidéos</a></li>
+                <li><a href="services.php" class="active">Service</a></li>
+                <li><a href="contact.php">Contact</a></li>
             </ul>
         </div>
     </nav>
@@ -99,30 +113,20 @@
 
             <div class="container">
                 <div class="row gy-4">
-                    <div class="col-lg-4 col-md-6" onclick="showDetails('robotique')">
-                        <div class="service-item">
-                            <div class="icon"><i class="bi bi-robot"></i></div>
-                            <h3>Conception Robotique</h3>
-                            <p>Systèmes autonomes, drones et IA embarquée de dernière génération.</p>
-                            <span style="color:var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
+                    <?php if (empty($db_services)): ?>
+                        <div class="col-12 text-center"><p>Aucun service disponible pour le moment.</p></div>
+                    <?php else: ?>
+                        <?php foreach($db_services as $service): ?>
+                        <div class="col-lg-4 col-md-6" onclick="showDetails(<?php echo $service['id']; ?>)">
+                            <div class="service-item text-center">
+                                <img src="admin/uploads/services/<?php echo $service['image_url']; ?>" class="service-img-preview" alt="<?php echo htmlspecialchars($service['title']); ?>">
+                                <h3><?php echo htmlspecialchars($service['title']); ?></h3>
+                                <p><?php echo mb_strimwidth(htmlspecialchars($service['description']), 0, 100, "..."); ?></p>
+                                <span style="color:var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6" onclick="showDetails('electronique')">
-                        <div class="service-item">
-                            <div class="icon"><i class="bi bi-cpu"></i></div>
-                            <h3>Ingénierie Électronique</h3>
-                            <p>Design de circuits imprimés (PCB) et programmation de microcontrôleurs.</p>
-                            <span style="color:var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6" onclick="showDetails('3d')">
-                        <div class="service-item">
-                            <div class="icon"><i class="bi bi-printer"></i></div>
-                            <h3>Impression 3D & CAO</h3>
-                            <p>Modélisation 3D complexe et prototypage rapide en haute résolution.</p>
-                            <span style="color:var(--main-red); font-weight: bold;">Détails <i class="bi bi-arrow-right"></i></span>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
@@ -131,7 +135,6 @@
     <footer>
         <div class="container">
             <h2 style="font-weight:700; margin-bottom: 10px;">ED_<span style="color:var(--main-red)">TECH</span></h2>
-            <p style="color:#888; max-width: 600px; margin: 0 auto 25px;">Excellence technologique en robotique et électronique.</p>
             <div class="social-icons">
                 <a href="#"><i class="fab fa-facebook-f"></i></a>
                 <a href="#"><i class="fab fa-youtube"></i></a>
@@ -153,20 +156,16 @@
     </div>
 
     <script>
+        // --- DONNÉES DYNAMIQUES DEPUIS PHP ---
+        const servicesData = <?php echo json_encode($db_services); ?>;
+
         // --- ANIMATION DES BULLES (Background) ---
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-
-        function initCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
+        function initCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         class Particle {
-            constructor() {
-                this.reset();
-            }
+            constructor() { this.reset(); }
             reset() {
                 this.x = Math.random() * canvas.width;
                 this.y = canvas.height + Math.random() * 100;
@@ -174,38 +173,20 @@
                 this.speed = Math.random() * 1 + 0.5;
                 this.opacity = Math.random() * 0.5 + 0.1;
             }
-            update() {
-                this.y -= this.speed;
-                if (this.y < -10) this.reset();
-            }
+            update() { this.y -= this.speed; if (this.y < -10) this.reset(); }
             draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(231, 76, 60, ${this.opacity})`;
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(231, 76, 60, ${this.opacity})`; ctx.fill();
             }
         }
-
-        function createParticles() {
-            particles = [];
-            for (let i = 0; i < 80; i++) {
-                particles.push(new Particle());
-            }
-        }
-
+        function createParticles() { particles = []; for (let i = 0; i < 80; i++) { particles.push(new Particle()); } }
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
+            particles.forEach(p => { p.update(); p.draw(); });
             requestAnimationFrame(animate);
         }
-
         window.addEventListener('resize', initCanvas);
-        initCanvas();
-        createParticles();
-        animate();
+        initCanvas(); createParticles(); animate();
 
         // --- NAVIGATION SCROLL ---
         window.onscroll = () => {
@@ -218,41 +199,25 @@
         };
 
         // --- GESTION DES DÉTAILS ---
-        const details = {
-            robotique: {
-                title: "Systèmes Robotiques Avancés",
-                intro: "Conception de robots intelligents.",
-                desc: "Expertise en cinématique, bras robotisés et intégration de capteurs IA.",
-                points: ["Bras articulés industriels", "Robots mobiles autonomes", "Drones de surveillance"],
-                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800"
-            },
-            electronique: {
-                title: "Ingénierie Électronique",
-                intro: "Conception de PCB sur mesure.",
-                desc: "Routage haute densité et programmation de microcontrôleurs avancés.",
-                points: ["Cartes mères CMS", "Systèmes IoT connectés", "Optimisation de consommation"],
-                image: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800"
-            },
-            '3d': {
-                title: "Conception & Impression 3D",
-                intro: "Prototypage rapide haute précision.",
-                desc: "Modélisation CAO sous SolidWorks et fabrication additive multi-matériaux.",
-                points: ["Pièces mécaniques de précision", "Boîtiers personnalisés", "Maquettes d'ingénierie"],
-                image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=800"
-            }
-        };
+        function showDetails(serviceId) {
+            const data = servicesData.find(s => s.id == serviceId);
+            if(!data) return;
 
-        function showDetails(id) {
-            const data = details[id];
             document.getElementById('overlay-title').innerText = data.title;
             document.getElementById('details-container').innerHTML = `
                 <div class="row g-5">
-                    <div class="col-lg-6"><img src="${data.image}" class="img-fluid rounded border border-danger shadow-lg"></div>
                     <div class="col-lg-6">
-                        <h1>${data.title}</h1>
-                        <p class="text-danger fw-bold">${data.intro}</p>
-                        <p>${data.desc}</p>
-                        ${data.points.map(p => `<div class="feature-box">${p}</div>`).join('')}
+                        <img src="admin/uploads/services/${data.image_url}" class="img-fluid rounded border border-danger shadow-lg">
+                    </div>
+                    <div class="col-lg-6">
+                        <h1 class="display-4 fw-bold">${data.title}</h1>
+                        <p class="text-danger fw-bold">Expertise ED_TECHNOLOGY</p>
+                        <div class="mt-4" style="font-size: 1.1rem; line-height: 1.8; color: #ccc;">
+                            ${data.description.replace(/\n/g, '<br>')}
+                        </div>
+                        <div class="mt-5">
+                            <a href="contact.php" class="btn btn-danger btn-lg px-5 rounded-pill">Demander un devis</a>
+                        </div>
                     </div>
                 </div>`;
             document.getElementById('serviceDetailsOverlay').classList.add('active');
